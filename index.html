@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>২০ দিনের DET প্রস্তুতি</title>
+<meta name="claude:search" content="A shared 20-day study planner for the Duolingo English Test, written in Bengali. Friends join, tick off each day's tasks, study each day's lesson, word list, practice questions with answers, listen-and-type drills and model answers, log practice test scores and see each other's progress on a group leaderboard. Looks like a bold indigo wall chart with a strip of day tiles and a daily checklist; a group habit tracker or study challenge board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: upbeat study-group wall chart, plain and encouraging
+   IDEA: the printed 20-day challenge chart a study group tapes to the wall
+   PICTURE: the strip of 20 day tiles filling up, with today's checklist under it
+   COLOUR and TYPE: indigo field, highlighter yellow accent, white paper; Baloo Da 2 + Hind Siliguri
+   LAYOUT: indigo header band with progress, day strip, checklist + group board side by side, stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1020);--ink:light-dark(#15162b,#ecebff);--mut:light-dark(#5c5e78,#a5a6c8);--ind:light-dark(#3530c9,#4b46e0);--ind2:light-dark(#eceaff,#1c1c3a);--hl:#ffe14d;--line:light-dark(#e3e2f2,#2b2c4d);--card:light-dark(#fff,#16172d);--ok:light-dark(#127a4a,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ind);color:#fff}
+.top .row{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top h1 mark{background:var(--hl);color:#15162b;padding:0 .2em;border-radius:6px}
+.sub{opacity:.85;margin:.4em 0 0;max-width:60ch}
+.ring{display:flex;gap:16px;align-items:center}
+.ring svg{width:96px;height:96px;flex:none}
+.ring b{font-family:"Baloo Da 2";font-size:28px;display:block;line-height:1}
+.status{margin-top:14px;font-size:14px;opacity:.9}
+.join{margin-top:16px;display:none;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--hl);color:#15162b;font-weight:600}
+.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <h1>২০ দিনে <mark>DET ১২০</mark> — একসাথে</h1>
+        <p class="sub">প্রতিদিন ২ ঘণ্টা, শূন্য থেকে শুরু। নিজের কাজ টিক দিন, বন্ধুরা কে কতদূর এগোল দেখুন।</p>
+        <div class="status" id="status">লোড হচ্ছে…</div>
+        <div id="auth" style="margin-top:10px;display:none;gap:10px;flex-wrap:wrap;align-items:center"></div>
+        <div class="join" id="join"><button class="btn" id="joinBtn">আমি যোগ দিচ্ছি</button><span>যোগ দিলে আপনার অগ্রগতি গ্রুপ বোর্ডে দেখা যাবে।</span></div>
+      </div>
+      <div class="ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#ffe14d" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 264" transform="rotate(-90 50 50)"/></svg>
+        <div><b id="today">দিন —</b><span id="mypct">আমার অগ্রগতি ০%</span><br><span id="myxp">০ XP</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.tile{flex:none;scroll-snap-align:start;width:76px;min-height:86px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+.tile .n{font-family:"Baloo Da 2";font-size:24px;line-height:1}
+.tile .bar{width:48px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.tile .bar i{display:block;height:100%;background:var(--ind)}
+.tile.full{background:var(--ind2);border-color:var(--ind)}
+.tile.now::after{content:"আজ";position:absolute;top:-9px;background:var(--hl);color:#15162b;font-size:12px;padding:0 8px;border-radius:8px}
+.tile.sel{outline:3px solid var(--ind);outline-offset:2px}
+.tile small{font-size:12px;color:var(--mut)}
+.tile.locked{opacity:.55;border-style:dashed}
+.lockbox{text-align:center;padding:30px 10px}.lockbox svg{width:44px;height:44px;color:var(--ind)}
+.lockbox h3{font-size:24px;margin:10px 0 6px}
+.need{margin-top:16px;border-radius:12px;padding:12px 14px;background:var(--hl);color:#15162b;font-weight:600}
+.need.ok{background:var(--ind);color:#fff}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.nav h2{font-size:24px}.nav div{display:flex;gap:8px}
+.nav button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+</style>
+<section class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="nav"><h2>২০ দিনের চার্ট</h2><div><button id="prev" aria-label="আগের দিন">‹</button><button id="next" aria-label="পরের দিন">›</button></div></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px)}
+.phase{font-size:14px;color:var(--ind);font-weight:600}
+.dayh{font-size:clamp(26px,3.4vw,36px);margin:.15em 0 .3em}
+.focus{color:var(--mut);margin:0 0 14px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.task input{width:26px;height:26px;accent-color:var(--ind);margin:0 auto}
+.task label{cursor:pointer}.task.done label{color:var(--mut);text-decoration:line-through}
+.task .min{white-space:nowrap;font-size:14px;color:var(--mut);text-align:right}
+.who{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:600;color:#fff;flex:none}
+.tip{margin-top:16px;background:var(--ind2);border-radius:12px;padding:12px 14px;font-size:15px}
+.score{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score input{width:110px;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.score .btn{background:var(--ind);color:#fff}
+</style>
+<section class="band">
+  <div class="wrap main">
+    <article class="card" id="day"></article>
+
+    <style>
+    .board h2{font-size:24px;margin-bottom:6px}
+    .mem{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+    .mem .av{width:36px;height:36px;font-size:15px}
+    .mem .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mem .pb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+    .mem .pb i{display:block;height:100%;background:var(--ind)}
+    .mem .st{text-align:right;font-size:13px;color:var(--mut);white-space:nowrap}
+    .mem .st b{display:block;font-size:18px;color:var(--ink);font-family:"Baloo Da 2"}
+    .empty{color:var(--mut);padding:12px 0}
+    .set{margin-top:18px;display:none;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+    .set input{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:16px}
+    .set .btn{background:var(--ind);color:#fff}
+    </style>
+    <aside class="card board">
+      <h2>আজ কে কতদূর</h2>
+      <div class="focus" style="margin:0" id="boardSub">আজকের কাজের কতগুলো শেষ।</div>
+      <div id="board"><div class="empty">কেউ এখনো যোগ দেয়নি।</div></div>
+      <div class="set" id="set"><span>শুরুর তারিখ:</span><input type="date" id="startIn"><button class="btn" id="startBtn">সেভ</button></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.lb{background:var(--ind2)}
+.lbh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.lbh h2{font-size:clamp(28px,4vw,40px)}
+.sorts{display:flex;gap:8px;flex-wrap:wrap}
+.sorts button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--ind);background:transparent;color:var(--ink);font-weight:600}
+.sorts button[aria-pressed=true]{background:var(--ind);color:#fff}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:640px;margin:0 auto 22px}
+.pod{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pod .av{width:56px;height:56px;font-size:22px;border:3px solid var(--card)}
+.pod .pn{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .blk{width:100%;border-radius:14px 14px 0 0;background:var(--ind);color:#fff;display:grid;place-items:center;font-family:"Baloo Da 2";font-size:30px;line-height:1}
+.pod .blk small{display:block;font:500 13px "Hind Siliguri";opacity:.9}
+.pod.r1 .blk{height:150px;background:var(--hl);color:#15162b}.pod.r2 .blk{height:115px}.pod.r3 .blk{height:90px;opacity:.85}
+.rk{display:grid;grid-template-columns:36px 40px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;border:2px solid transparent}
+.rk.meRow{border-color:var(--ind)}
+.rk .no{font-family:"Baloo Da 2";font-size:22px;text-align:center;color:var(--mut)}
+.rk .av{width:40px;height:40px;font-size:16px}
+.rk .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .meta{font-size:13px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap}
+.rk .xp{text-align:right;white-space:nowrap}.rk .xp b{display:block;font-family:"Baloo Da 2";font-size:24px;line-height:1}
+.rk .xp small{font-size:12px;color:var(--mut)}
+.bdg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.bdg span{font-size:12px;padding:2px 9px;border-radius:10px;background:var(--ind2);color:var(--ind);font-weight:600}
+.rules{margin-top:16px}.rules ul{margin:.4em 0;padding-inline-start:1.2em;max-width:72ch}
+@media(max-width:520px){.rk{grid-template-columns:28px 36px minmax(0,1fr)}.rk .xp{grid-column:3;text-align:left}.rk .xp b{display:inline;font-size:20px;margin-inline-end:6px}.pod .av{width:44px;height:44px;font-size:18px}}
+</style>
+<section class="band lb" id="leaderboard">
+  <div class="wrap">
+    <div class="lbh">
+      <div><h2>লিডারবোর্ড</h2><div class="muted">কাজ শেষ করুন, XP জিতুন, স্ট্রিক ধরে রাখুন।</div></div>
+      <div class="sorts" id="sorts"><button data-sort="xp" aria-pressed="true">XP</button><button data-sort="streak" aria-pressed="false">স্ট্রিক</button><button data-sort="score" aria-pressed="false">স্কোর</button><button data-sort="gain" aria-pressed="false">উন্নতি</button></div>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div id="ranks"><div class="empty">কেউ এখনো যোগ দেয়নি।</div></div>
+    <details class="rules"><summary>পয়েন্ট কীভাবে আসে</summary><div><ul>
+      <li>প্রতিটা কাজ শেষ: ১০ XP</li>
+      <li>একটা দিনের সব কাজ শেষ: বোনাস ২০ XP</li>
+      <li>"শুনে লিখুন"-এ প্রতিটা বাক্য ঠিক: ৫ XP</li>
+      <li>প্র্যাকটিস স্কোর লিখলে: ১৫ XP</li>
+      <li>স্ট্রিক: পরপর যতদিন পুরো দিন শেষ, প্রতিদিনের জন্য ৫ XP বোনাস</li>
+    </ul></div></details>
+  </div>
+</section>
+
+<style>
+.study h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0 18px;padding-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ind);border-color:var(--ind);color:#fff}
+.les h3{font-size:22px;margin:22px 0 6px}.les h3:first-child{margin-top:0}
+.les p{margin:.3em 0;max-width:72ch}.les ul{margin:.3em 0;padding-inline-start:1.2em;max-width:72ch}.les li{margin:.25em 0}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.wd{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.wd b{display:block;font-size:17px}.wd span{color:var(--mut);font-size:15px}
+.wd.hide span{filter:blur(6px)}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q p{margin:0 0 6px;max-width:72ch}
+details summary{cursor:pointer;color:var(--ind);font-weight:600;min-height:32px}
+details div{background:var(--ind2);border-radius:10px;padding:10px 12px;margin-top:6px;max-width:72ch}
+.passage{background:var(--ind2);border-radius:14px;padding:14px 16px;max-width:72ch;margin-bottom:12px;white-space:pre-line}
+.ls{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.ls button,.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ind);color:#fff;font-size:16px}
+.ls input{min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+.ls .chk{width:auto;border-radius:10px;padding:0 12px;background:var(--hl);color:#15162b;font-weight:600}
+.res{grid-column:2/4;font-size:14px}.res.ok{color:var(--ok)}.res.no{color:#c2367a}
+.muted{color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap card study" id="study"></div>
+</section>
+
+<style>
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.foot p{max-width:75ch;margin:.3em 0}
+</style>
+<footer class="band foot"><div class="wrap">
+  <p>প্র্যাকটিস টেস্ট: englishtest.duolingo.com (ফ্রি)। জুলাই ২০২৫ থেকে Read Aloud ও Listen Then Speak নেই, এসেছে Interactive Speaking — পুরনো ভিডিও দেখলে সাবধান।</p>
+  <p>প্রতিটি টিক শুধু আপনার নিজের তালিকায় যায়; বন্ধুরা আপনার অগ্রগতি দেখতে পায় কিন্তু বদলাতে পারে না। গ্রুপে যোগ দিতে Google দিয়ে সাইন ইন করুন।</p>
+</div></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firebase.js"></script>
+<script src="lessons.js"></script>
+<script>
+{
+const D=[
+{p:"ধাপ ১ · ভিত্তি",t:"শুরু ও ডায়াগনস্টিক",f:"নিজের লেভেল জানুন, পরীক্ষার ফরম্যাট বুঝুন।",k:[["ফ্রি প্র্যাকটিস টেস্ট দিন, স্কোর নিচে লিখুন",60],["প্রতিটা প্রশ্ন-টাইপের নাম ও সময় খাতায় নোট করুন",20],["Grammar: present simple ও present continuous",25],["২০টা নতুন শব্দ (খাতা বা Anki)",15]],tip:"প্রথম স্কোর কম হলে ভয় নেই — এটা শুধু শুরুর মাপ।",s:1},
+{p:"ধাপ ১ · ভিত্তি",t:"শব্দ চেনা",f:"Read and Select ও শব্দের গঠন।",k:[["Read and Select: ৫০টা আসল/নকল শব্দ বাছাই",25],["Prefix/suffix শিখুন: un-, re-, dis-, -tion, -ment, -ly",25],["Grammar: past simple ও present perfect",30],["BBC 6 Minute English একটা পর্ব শুনুন",25],["২০টা নতুন শব্দ",15]],tip:"নিশ্চিত না হলে বানানো-শোনানো শব্দ বাছবেন না — ভুল বাছলে নম্বর কাটে।"},
+{p:"ধাপ ১ · ভিত্তি",t:"Read and Complete",f:"অর্ধেক শব্দ থেকে পুরো শব্দ।",k:[["Read and Complete: ৩টা প্যাসেজ",30],["Grammar: a/an/the ও in/on/at",30],["Listen and Type: ১০টা বাক্য",25],["Write About the Photo টেমপ্লেট শিখে ৩টা ছবিতে লিখুন",20],["২০টা নতুন শব্দ",15]],tip:"প্রতিটা ঘর পূরণ করুন — আংশিক নম্বর আছে।"},
+{p:"ধাপ ১ · ভিত্তি",t:"শোনার ভিত্তি",f:"কান তৈরি আর বানান।",k:[["Dictation: ২০টা বাক্য শুনে লিখুন",35],["সাধারণ বানান-ভুলের তালিকা বানান",20],["Speak About the Photo: ৩টা উত্তর রেকর্ড করুন",30],["Fill in the Blanks অনুশীলন",20],["২০টা নতুন শব্দ",15]],tip:"Listen and Type-এ ৩ বার শোনা যায়: শুনুন → লিখুন → মিলিয়ে নিন।"},
+{p:"ধাপ ১ · ভিত্তি",t:"লেখার ভিত্তি",f:"ভালো বাক্য গঠন।",k:[["Compound/complex বাক্য ও linking words (However, Moreover, As a result)",30],["Write About the Photo: ৫টা, প্রতিটা ১ মিনিটে",25],["Interactive Reading: ১ সেট চিনে নিন",30],["সপ্তাহের সব শব্দ রিভিশন",20],["বন্ধুদের সাথে ১০–১৫ মিনিট শুধু ইংরেজিতে কথা",15]],tip:"In this picture, I can see… In the background… It seems that… Overall…"},
+{p:"ধাপ ২ · প্রশ্ন-টাইপ",t:"Interactive Reading",f:"পুরো প্যাসেজ আগে, প্রশ্ন পরে।",k:[["Interactive Reading: ২ সেট",45],["Highlight the Answer ও Title the Passage-এর কৌশল",15],["Listen and Type: ১৫টা বাক্য",20],["Read Then Speak: ২টা রেকর্ড",25],["২০টা নতুন শব্দ",15]],tip:"আগে মূল ভাব বুঝুন, তারপর উত্তর খুঁজুন।"},
+{p:"ধাপ ২ · প্রশ্ন-টাইপ",t:"Interactive Listening",f:"কথোপকথন বুঝে উত্তর ও সারাংশ।",k:[["Listen and Respond: ২ সেট",35],["Summarize the Conversation: টেমপ্লেট + ২টা",30],["Write About the Photo: ৩টা",15],["Grammar: if-conditionals",25],["২০টা নতুন শব্দ",15]],tip:"সারাংশে কে, কী চাইল, শেষে কী ঠিক হলো — ২–৩টা পরিষ্কার বাক্য।"},
+{p:"ধাপ ২ · প্রশ্ন-টাইপ",t:"Interactive Writing",f:"৫ মিনিট মূল উত্তর + ৩ মিনিট ফলো-আপ।",k:[["মতামত-টেমপ্লেট শিখুন",20],["২টা প্রশ্ন: ৫ + ৩ মিনিট টাইমারে",30],["ভুল চেক করে আবার লিখুন",25],["Dictation: ১৫টা বাক্য",30],["২০টা নতুন শব্দ",15]],tip:"I believe… The main reason is… For example… In addition… Therefore…"},
+{p:"ধাপ ২ · প্রশ্ন-টাইপ",t:"Interactive Speaking",f:"নতুন অংশ: প্রতি উত্তরে ৩৫ সেকেন্ড।",k:[["১০টা প্রশ্নে ৩৫ সেকেন্ড করে উত্তর রেকর্ড",40],["নিজের রেকর্ড শুনে ভুল নোট করুন",20],["Read and Complete: ২টা প্যাসেজ",25],["TED-Ed একটা ভিডিও, সাবটাইটেল ছাড়া",20],["২০টা নতুন শব্দ",15]],tip:"আগে সরাসরি উত্তর, তারপর কারণ আর উদাহরণ। পুরো সময় বলুন।"},
+{p:"ধাপ ২ · প্রশ্ন-টাইপ",t:"মিনি মক টেস্ট",f:"১০ দিনে কতটা এগোলেন।",k:[["দ্বিতীয় ফ্রি প্র্যাকটিস টেস্ট, স্কোর লিখুন",60],["দিন ১-এর সাথে তুলনা করুন",15],["সবচেয়ে দুর্বল ২টা টাইপ বেছে নিন",15],["এ পর্যন্ত সব শব্দ রিভিশন",30]],tip:"বন্ধুদের সাথে দুর্বল টাইপ মিলিয়ে নিন — একসাথে ড্রিল করা সহজ।",s:1},
+{p:"ধাপ ২ · প্রশ্ন-টাইপ",t:"দুর্বলতা দূর",f:"শুধু যেখানে নম্বর হারাচ্ছেন।",k:[["দুর্বলতম টাইপে ডাবল ড্রিল",60],["দ্বিতীয় দুর্বল টাইপে ড্রিল",40],["২০টা নতুন শব্দ",20]],tip:"একই ভুল দুবার হলে খাতায় আলাদা করে লিখে রাখুন।"},
+{p:"ধাপ ২ · প্রশ্ন-টাইপ",t:"Writing ও Speaking Sample",f:"এগুলো সরাসরি ইউনিভার্সিটিতে যায়।",k:[["Writing Sample: ৩–৫ মিনিট × ২",30],["Speaking Sample: ১–৩ মিনিট × ২ রেকর্ড",30],["এক বন্ধুর লেখা পড়ে ফিডব্যাক দিন",20],["Interactive Reading: ১ সেট",25],["২০টা নতুন শব্দ",15]],tip:"৩০ সেকেন্ডের প্রস্তুতিতে ৩টা পয়েন্ট ঠিক করে নিন।"},
+{p:"ধাপ ৩ · মক টেস্ট",t:"পুরো মক টেস্ট ১",f:"আসল পরীক্ষার মতো পরিবেশে।",k:[["পুরো মক, চুপচাপ ঘরে, বিরতি ছাড়া",70],["প্রতিটা ভুলের কারণ লিখুন",35],["২০টা নতুন শব্দ",15]],tip:"ফোন দূরে, স্ক্রিন থেকে চোখ সরাবেন না — আসল পরীক্ষার অভ্যাস।",s:1},
+{p:"ধাপ ৩ · মক টেস্ট",t:"ভুল বিশ্লেষণ",f:"মকের ভুল থেকে ড্রিল।",k:[["মকে ভুল হওয়া টাইপগুলোতে ড্রিল",60],["Listen and Type: গতি বাড়ান",25],["Interactive Writing: ১টা",20],["২০টা নতুন শব্দ",15]],tip:"গতি আর নির্ভুলতা দুটোই মাপুন।"},
+{p:"ধাপ ৩ · মক টেস্ট",t:"শব্দভান্ডার কাজে লাগানো",f:"শেখা শব্দ লেখায় ও কথায়।",k:[["নতুন academic শব্দ দিয়ে ২টা লেখা",30],["Complex sentence দিয়ে ৫টা Speaking রেকর্ড",30],["Interactive Listening: ১ সেট",30],["Read and Select: টাইমড",15],["২০টা নতুন শব্দ",15]],tip:"একই শব্দ বারবার না, প্রতিশব্দ ব্যবহার করুন।"},
+{p:"ধাপ ৩ · মক টেস্ট",t:"পুরো মক টেস্ট ২",f:"দ্বিতীয় পূর্ণ মক।",k:[["পুরো মক টেস্ট",70],["ভুল বিশ্লেষণ",35],["২০টা নতুন শব্দ",15]],tip:"আগের মকের চেয়ে কোন টাইপে উন্নতি হলো লিখে রাখুন।",s:1},
+{p:"ধাপ ৩ · মক টেস্ট",t:"গতি",f:"সময়ের মধ্যে শেষ করা।",k:[["Read and Select: টাইমড",20],["Listen and Type: টাইমড",25],["Interactive Speaking: ১০টা প্রশ্ন",30],["Interactive Writing: ১টা",30],["২০টা নতুন শব্দ",15]],tip:"আটকে গেলে অনুমান করে এগিয়ে যান।"},
+{p:"ধাপ ৪ · ফাইনাল",t:"শেষ মক",f:"শেষ পূর্ণ প্রস্তুতি।",k:[["শেষ পুরো মক টেস্ট",70],["সব টেমপ্লেট একবার রিভিশন",25],["শব্দের চূড়ান্ত রিভিশন",25]],tip:"এখন নতুন কিছু না শিখে যা জানেন তা পাকা করুন।",s:1},
+{p:"ধাপ ৪ · ফাইনাল",t:"হালকা রিভিশন ও সেটআপ",f:"পরীক্ষার আগের দিন।",k:[["কম্পিউটার, ক্যামেরা, মাইক, স্পিকার আর দ্বিতীয় ক্যামেরা (ফোন) টেস্ট",20],["পাসপোর্ট/ID হাতে রাখুন, রুম গুছিয়ে নিন",15],["টেমপ্লেট একবার পড়ুন",20],["হালকা listening, তারপর বিশ্রাম",25],["তাড়াতাড়ি ঘুম",0]],tip:"সেপ্টেম্বর ২০২৫ থেকে দ্বিতীয় ক্যামেরা বাধ্যতামূলক।"},
+{p:"ধাপ ৪ · ফাইনাল",t:"পরীক্ষার দিন",f:"শান্ত থাকুন, পুরো সময় ব্যবহার করুন।",k:[["১৫ মিনিট জোরে ইংরেজি বলে warm-up",15],["পরীক্ষা দিন",60],["স্কোর এলে নিচে লিখুন",5]],tip:"Speaking-এ থামবেন না, Writing-এ বানান চেক করুন। শুভকামনা!",s:1}
+];
+const TOTAL=D.reduce((a,d)=>a+d.k.length,0);
+const bn=n=>String(n).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[c]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const localISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const COLORS=["#3530c9","#c2367a","#0d7680","#b45309","#6d28d9","#127a4a","#be123c","#0369a1"];
+const col=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
+
+let db=null,user=null,me=null,solo=false,ready=false,isAdmin=false;
+let start=localISO(new Date()),members={},mine={done:{},scores:{},ls:{}},names={},sel=1,joined=false;
+
+function curDay(){const [y,m,d]=start.split("-").map(Number);const s=new Date(y,m-1,d),t=new Date();t.setHours(0,0,0,0);return Math.floor((t-s)/864e5)+1}
+function pct(p){return Math.round(Object.values(p.done||{}).filter(Boolean).length/TOTAL*100)}
+function dayDone(p,i){return D[i].k.filter((_,j)=>p.done?.[i+"-"+j]).length}
+function lastScore(p){const k=Object.keys(p.scores||{}).map(Number).sort((a,b)=>b-a);return k.length?p.scores[k[0]]:null}
+function initials(n){return (n||"?").trim().slice(0,1).toUpperCase()}
+function avatar(id){return `<span class="av" style="background:${col(id)}" title="${esc(names[id]||"বন্ধু")}">${esc(initials(names[id]||"?"))}</span>`}
+function everyone(){const m={...members};if(joined&&me)m[me]=mine;return m}
+
+function renderTop(){
+  const c=curDay();
+  $("today").textContent=c<1?"শুরু হয়নি":c>20?"শেষ!":"দিন "+bn(c)+"/২০";
+  const p=pct(mine);$("mypct").textContent="আমার অগ্রগতি "+bn(p)+"%";$("myxp").textContent=bn(xp(mine))+" XP · স্ট্রিক "+bn(streak(mine));
+  $("arc").setAttribute("stroke-dasharray",(p/100*264).toFixed(1)+" 264");
+}
+function complete(p,i){return dayDone(p,i)===D[i].k.length&&(!D[i].s||(p.scores&&p.scores[i+1]!=null))}
+function unlocked(i){return i===0||complete(mine,i-1)}
+function nextOpen(){for(let i=0;i<20;i++)if(!complete(mine,i))return i+1;return 20}
+const LOCK='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z"/></svg>';
+function renderStrip(){
+  const c=curDay();
+  $("strip").innerHTML=D.map((d,i)=>{const n=dayDone(mine,i),f=complete(mine,i),lk=!unlocked(i);
+    return `<button class="tile${f?" full":""}${lk?" locked":""}${c===i+1?" now":""}${sel===i+1?" sel":""}" data-d="${i+1}" aria-label="দিন ${i+1}${lk?" (বন্ধ)":""}"><span class="n">${bn(i+1)}</span>${lk?`<small>${LOCK}</small>`:`<span class="bar"><i style="width:${n/d.k.length*100}%"></i></span><small>${f?"শেষ ✓":bn(n)+"/"+bn(d.k.length)}</small>`}</button>`}).join("");
+}
+function renderDay(){
+  const i=sel-1,d=D[i],all=everyone(),others=Object.keys(all).filter(id=>id!==me);
+  if(!unlocked(i)){
+    $("day").innerHTML=`<div class="phase">${esc(d.p)}</div><div class="lockbox">${LOCK.replace('width="16" height="16"','')}<h3>দিন ${bn(sel)}: ${esc(d.t)}</h3><p class="focus">এই দিনটা এখনো বন্ধ। আগে দিন ${bn(sel-1)}-এর সব কাজ${D[i-1].s?" আর প্র্যাকটিস স্কোর":""} শেষ করুন।</p><button class="btn" data-go="${nextOpen()}" style="background:var(--ind);color:#fff">দিন ${bn(nextOpen())}-এ যান</button></div>`;
+    renderStudy();return}
+  const can=ready;
+  const tasks=d.k.map(([t,m],j)=>{const key=i+"-"+j,ok=!!mine.done[key];
+    const who=others.filter(id=>all[id].done?.[key]);
+    return `<div class="task${ok?" done":""}"><input type="checkbox" id="t${key}" data-k="${key}" ${ok?"checked":""} ${can?"":"disabled"}><label for="t${key}">${esc(t)}${who.length?`<span class="who">${who.map(avatar).join("")}</span>`:""}</label><span class="min">${m?bn(m)+" মি":""}</span></div>`}).join("");
+  const sc=d.s?`<div class="score"><label for="sc">প্র্যাকটিস স্কোর (১০–১৬০):</label><input id="sc" type="number" min="10" max="160" inputmode="numeric" value="${mine.scores[sel]??""}" ${can?"":"disabled"}><button class="btn" id="scBtn" ${can?"":"disabled"}>সেভ</button></div>`:"";
+  const left=d.k.length-dayDone(mine,i),noScore=d.s&&mine.scores[sel]==null;
+  const need=sel===20?(complete(mine,i)?`<div class="need ok">অভিনন্দন! ২০ দিনের চ্যালেঞ্জ শেষ।</div>`:""):complete(mine,i)?`<div class="need ok">দিন ${bn(sel)} শেষ ✓ — দিন ${bn(sel+1)} খুলে গেছে। <button class="btn" data-go="${sel+1}" style="min-height:36px;margin-inline-start:8px">এগিয়ে যান ›</button></div>`:`<div class="need">দিন ${bn(sel+1)} খুলতে বাকি: ${left?bn(left)+"টা কাজ":""}${left&&noScore?" + ":""}${noScore?"প্র্যাকটিস স্কোর লেখা":""}</div>`;
+  $("day").innerHTML=`<div class="phase">${esc(d.p)}</div><h2 class="dayh">দিন ${bn(sel)}: ${esc(d.t)}</h2><p class="focus">${esc(d.f)}</p>${tasks}${sc}${need}<div class="tip">${esc(d.tip)}</div>`;
+  renderStudy();
+}
+const L=window.LESSONS||[];
+let tab="l",hideMean=false,studyDay=0;
+function para(txt){const lines=String(txt).split("\n");let h="",inList=false;
+  for(const ln of lines){if(ln.startsWith("• ")){if(!inList){h+="<ul>";inList=true}h+="<li>"+esc(ln.slice(2))+"</li>"}else{if(inList){h+="</ul>";inList=false}h+="<p>"+esc(ln)+"</p>"}}
+  return h+(inList?"</ul>":"")}
+function words(w){return (w||"").split(";").filter(Boolean).map(x=>x.split("|"))}
+let studyKey="";
+function renderStudy(force){
+  const s=L[sel-1];const box=$("study");if(!box)return;
+  const key=sel+":"+unlocked(sel-1);if(!force&&key===studyKey)return;studyKey=key;
+  if(!unlocked(sel-1)){box.innerHTML=`<h2>দিন ${bn(sel)}-এর পড়া</h2><p class="muted">আগের দিন শেষ করলে এই দিনের পাঠ, শব্দ আর অনুশীলন খুলবে।</p>`;return}
+  if(!s){box.innerHTML=`<h2>দিন ${bn(sel)}-এর পড়া</h2><p class="muted">পড়ার উপকরণ লোড হয়নি।</p>`;return}
+  if(studyDay!==sel){studyDay=sel;tab="l"}
+  const rev=s.review?[].concat(...s.review.map(n=>words(L[n-1]&&L[n-1].w))):[];
+  const W=words(s.w);
+  const tabs=[["l","পাঠ"]];
+  if(W.length||rev.length)tabs.push(["w",W.length?"শব্দ ("+bn(W.length)+")":"শব্দ রিভিশন"]);
+  if(s.ls&&s.ls.length)tabs.push(["ls","শুনে লিখুন"]);
+  if(s.q&&s.q.length||s.passage||s.conv)tabs.push(["q","অনুশীলন"]);
+  if(s.pr&&s.pr.length)tabs.push(["pr","লেখা ও বলা"]);
+  if(!tabs.some(t=>t[0]===tab))tab="l";
+  let body="";
+  if(tab==="l")body=`<div class="les">${s.l.map(([h,t])=>`<h3>${esc(h)}</h3>${para(t)}`).join("")}</div>`;
+  if(tab==="w"){const list=W.length?W:rev;
+    body=`<p class="muted">${W.length?"প্রতিটা শব্দ দিয়ে নিজে একটা বাক্য বানান।":"আগের দিনগুলোর শব্দ — অর্থ লুকিয়ে নিজেকে পরীক্ষা করুন।"} <button class="btn" id="hideBtn" style="min-height:36px;margin-inline-start:8px">${hideMean?"অর্থ দেখান":"অর্থ লুকান"}</button></p><div class="words">${list.map(([e,b])=>`<div class="wd${hideMean?" hide":""}"><b>${esc(e)}</b><span>${esc(b||"")}</span></div>`).join("")}</div>`}
+  if(tab==="ls")body=`<p class="muted">▶ চাপলে বাক্যটা শোনা যাবে (৩ বার পর্যন্ত শুনুন)। শুনে লিখে "চেক" চাপুন।</p>${s.ls.map((t,i)=>`<div class="ls"><button data-say="${i}" aria-label="শুনুন">▶</button><input id="li${i}" autocomplete="off" spellcheck="false" placeholder="এখানে লিখুন"><button class="chk" data-chk="${i}">চেক</button><div class="res" id="lr${i}"></div></div>`).join("")}`;
+  if(tab==="q")body=`${s.passage?`<h3 style="font-size:20px;margin:0 0 8px">প্যাসেজ</h3><div class="passage">${esc(s.passage)}</div>`:""}${s.conv?`<h3 style="font-size:20px;margin:0 0 8px">কথোপকথন <button class="play" data-conv="1" aria-label="শুনুন">▶</button></h3><details><summary>লেখা দেখুন</summary><div class="passage" style="margin:0">${esc(s.conv)}</div></details>`:""}${(s.q||[]).map(([q,a],i)=>`<div class="q"><p>${bn(i+1)}. ${esc(q)}</p><details><summary>উত্তর দেখুন</summary><div>${esc(a)}</div></details></div>`).join("")}`;
+  if(tab==="pr")body=`<p class="muted">আগে নিজে লিখুন বা রেকর্ড করুন, তারপর মডেল উত্তরের সাথে মেলান। মডেল মুখস্থ নয় — গঠনটা শিখুন।</p>${s.pr.map(([q,a])=>`<div class="q"><p><b>${esc(q)}</b></p><details><summary>মডেল উত্তর</summary><div>${esc(a)}</div></details></div>`).join("")}`;
+  box.innerHTML=`<h2>দিন ${bn(sel)}-এর পড়া</h2><p class="muted" style="margin:0">ওপরের কাজগুলো করতে এখান থেকে পড়ুন।</p><div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${esc(n)}</button>`).join("")}</div>${body}`;
+}
+function say(text){
+  try{const ss=window.speechSynthesis;if(!ss){$("status").textContent="এই ব্রাউজারে শোনার সুবিধা নেই — Chrome-এ খুলে দেখুন।";return}
+    ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.9;
+    const v=ss.getVoices().find(x=>/^en(-|_)/i.test(x.lang));if(v)u.voice=v;ss.speak(u)}
+  catch(e){$("status").textContent="শোনানো গেল না — বন্ধুকে জোরে পড়ে শোনাতে বলুন।"}
+}
+const norm=t=>t.toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
+let sortBy="xp";
+function fullDays(p){let n=0;for(let i=0;i<20;i++)if(dayDone(p,i)===D[i].k.length)n++;return n}
+function streak(p){const c=Math.min(20,Math.max(0,curDay()));let i=c-1;if(i>=0&&dayDone(p,i)<D[i].k.length)i--;let n=0;while(i>=0&&dayDone(p,i)===D[i].k.length){n++;i--}return n}
+function bestStreak(p){let b=0,r=0;for(let i=0;i<20;i++){if(dayDone(p,i)===D[i].k.length){r++;b=Math.max(b,r)}else r=0}return b}
+function scoreList(p){return Object.keys(p.scores||{}).map(Number).sort((a,b)=>a-b).map(k=>p.scores[k])}
+function gain(p){const s=scoreList(p);return s.length>1?s[s.length-1]-s[0]:0}
+function xp(p){const tasks=Object.values(p.done||{}).filter(Boolean).length,ls=Object.keys(p.ls||{}).length,sc=scoreList(p).length;return tasks*10+fullDays(p)*20+ls*5+sc*15+bestStreak(p)*5}
+function badges(p){const b=[],s=scoreList(p),st=bestStreak(p),fd=fullDays(p),ls=Object.keys(p.ls||{}).length;
+  if(fd>=1)b.push("প্রথম দিন শেষ");if(st>=3)b.push(bn(st>=7?7:3)+" দিনের স্ট্রিক");if(fd>=10)b.push("অর্ধেক পথ");if(fd>=20)b.push("২০/২০ চ্যাম্পিয়ন");
+  if(ls>=20)b.push("শ্রোতা");if(s.length>=4)b.push("মক মাস্টার");if(gain(p)>=15)b.push("+১৫ উন্নতি");if(s.some(x=>x>=120))b.push("১২০ ক্লাব");return b}
+async function loadNames(ids){
+  if(user&&ids.length){try{const ps=await user.profiles(ids);for(const id of ids)names[id]=(ps[id]&&ps[id].name)||(id===me?"আমি":"বন্ধু")}catch(e){}}
+  if(solo&&me)names[me]="আমি";
+}
+async function renderBoard(){
+  const all=everyone(),ids=Object.keys(all);
+  await loadNames(ids);
+  const c=Math.min(20,Math.max(1,curDay())),ti=c-1,tot=D[ti].k.length;
+  $("boardSub").textContent="দিন "+bn(c)+"-এর "+bn(tot)+"টা কাজের কতগুলো শেষ।";
+  const today=[...ids].sort((a,b)=>dayDone(all[b],ti)-dayDone(all[a],ti));
+  $("board").innerHTML=today.length?today.map(id=>{const n=dayDone(all[id],ti);
+    return `<div class="mem">${avatar(id)}<div><div class="nm">${esc(names[id]||"বন্ধু")}${id===me?" (আপনি)":""}</div><div class="pb"><i style="width:${n/tot*100}%"></i></div></div><div class="st"><b>${bn(n)}/${bn(tot)}</b>${n===tot?"শেষ ✓":"চলছে"}</div></div>`}).join(""):`<div class="empty">কেউ এখনো যোগ দেয়নি। লিংক শেয়ার করে বন্ধুদের ডাকুন।</div>`;
+  renderLeader(all,ids);
+}
+function renderLeader(all,ids){
+  const val={xp:p=>xp(p),streak:p=>streak(p)*1000+xp(p)/1000,score:p=>{const s=scoreList(p);return s.length?s[s.length-1]:-1},gain:p=>gain(p)}[sortBy];
+  const r=[...ids].sort((a,b)=>val(all[b])-val(all[a]));
+  const label=p=>sortBy==="xp"?[bn(xp(p)),"XP"]:sortBy==="streak"?[bn(streak(p)),"দিন স্ট্রিক"]:sortBy==="score"?[(()=>{const s=scoreList(p);return s.length?bn(s[s.length-1]):"—"})(),"শেষ স্কোর"]:[(gain(p)>0?"+":"")+bn(gain(p)),"উন্নতি"];
+  const nm=id=>esc(names[id]||"বন্ধু")+(id===me?" (আপনি)":"");
+  const pods=[[r[1],"r2",2],[r[0],"r1",1],[r[2],"r3",3]].filter(x=>x[0]);
+  $("podium").style.display=r.length>=2?"grid":"none";
+  $("podium").innerHTML=pods.map(([id,cls,n])=>{const [v,u]=label(all[id]);return `<div class="pod ${cls}">${avatar(id)}<div class="pn">${nm(id)}</div><div class="blk"><div>${bn(n)}<small>${v} ${u}</small></div></div></div>`}).join("");
+  $("ranks").innerHTML=r.length?r.map((id,i)=>{const p=all[id],[v,u]=label(p),s=scoreList(p),bd=badges(p);
+    return `<div class="rk${id===me?" meRow":""}"><div class="no">${bn(i+1)}</div>${avatar(id)}<div><div class="nm">${nm(id)}</div><div class="meta"><span>${bn(pct(p))}% শেষ</span><span>স্ট্রিক ${bn(streak(p))}</span><span>স্কোর ${s.length?bn(s[s.length-1]):"—"}</span></div>${bd.length?`<div class="bdg">${bd.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}</div><div class="xp"><b>${v}</b><small>${u}</small></div></div>`}).join(""):`<div class="empty">কেউ এখনো যোগ দেয়নি। প্রথম কাজে টিক দিন — আপনিই হবেন ১ নম্বরে!</div>`;
+}
+function renderAll(){renderTop();renderStrip();renderDay();renderBoard()}
+
+let timer=null,writing=false,again=false;
+function save(){clearTimeout(timer);timer=setTimeout(flush,400)}
+async function flush(){
+  if(solo){try{localStorage.setItem("det20",JSON.stringify(mine))}catch(e){}return}
+  if(!db||!me)return;
+  if(writing){again=true;return}
+  writing=true;
+  try{await db.doc("progress/"+me).set({done:mine.done,scores:mine.scores,ls:mine.ls,updated:Date.now()});$("status").textContent="সেভ হয়েছে ✓"}
+  catch(e){$("status").textContent="সেভ হয়নি — আপনার এই পাতায় লেখার অনুমতি নেই হয়তো (Contributor অ্যাক্সেস লাগবে)।"}
+  writing=false;if(again){again=false;flush()}
+}
+
+document.addEventListener("click",e=>{
+  const tb=e.target.closest("[data-tab]");if(tb){tab=tb.dataset.tab;renderStudy(true);return}
+  if(e.target.id==="hideBtn"){hideMean=!hideMean;renderStudy(true);return}
+  const go=e.target.closest("[data-go]");if(go){sel=+go.dataset.go;renderStrip();renderDay();const t=$("strip").children[sel-1];t&&t.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});window.scrollTo({top:$("strip").getBoundingClientRect().top+scrollY-90,behavior:"smooth"});return}
+  const sb=e.target.closest("[data-sort]");if(sb){sortBy=sb.dataset.sort;for(const b of document.querySelectorAll("[data-sort]"))b.setAttribute("aria-pressed",b===sb);renderBoard();return}
+  const sy=e.target.closest("[data-say]");if(sy){say(L[sel-1].ls[+sy.dataset.say]);return}
+  if(e.target.closest("[data-conv]")){say(L[sel-1].conv.replace(/^[^:\n]+:/gm,""));return}
+  const ck=e.target.closest("[data-chk]");if(ck){const i=+ck.dataset.chk,ans=L[sel-1].ls[i],got=$("li"+i).value,r=$("lr"+i);
+    if(norm(got)===norm(ans)){r.className="res ok";const lk=sel+"-"+i;if(ready&&!mine.ls[lk]){mine={...mine,ls:{...mine.ls,[lk]:1}};joined=true;$("join").style.display="none";save();renderTop();renderBoard();r.textContent="একদম ঠিক! +৫ XP ✓"}else r.textContent="একদম ঠিক! ✓"}
+    else{r.className="res no";r.textContent="সঠিক বাক্য: "+ans}return}
+  const t=e.target.closest(".tile");if(t){sel=+t.dataset.d;renderStrip();renderDay();return}
+  if(e.target.id==="prev"){sel=Math.max(1,sel-1);renderStrip();renderDay();$("strip").children[sel-1].scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}
+  if(e.target.id==="next"){sel=Math.min(20,sel+1);renderStrip();renderDay();$("strip").children[sel-1].scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}
+  if(e.target.id==="scBtn"){const v=+$("sc").value;if(v>=10&&v<=160){mine={...mine,scores:{...mine.scores,[sel]:v}};joined=true;save();renderAll()}else $("status").textContent="স্কোর ১০ থেকে ১৬০-এর মধ্যে দিন।"}
+  if(e.target.id==="joinBtn"){joined=true;$("join").style.display="none";flush();renderAll()}
+  if(e.target.id==="startBtn"&&db){const v=$("startIn").value;if(v)db.doc("group/main").set({start:v}).then(()=>{$("status").textContent="শুরুর তারিখ সেভ হয়েছে"}).catch(()=>{$("status").textContent="তারিখ সেভ হয়নি"})}
+});
+document.addEventListener("change",e=>{
+  const k=e.target.dataset&&e.target.dataset.k;if(!k||!ready)return;
+  const di=+k.split("-")[0];
+  if(!unlocked(di)){e.target.checked=false;return}
+  if(!e.target.checked&&di<19&&dayDone(mine,di+1)>0){e.target.checked=true;$("status").textContent="পরের দিনের কাজ শুরু হয়ে গেছে, তাই এই টিক আর তোলা যাবে না।";return}
+  const done={...mine.done};if(e.target.checked)done[k]=true;else delete done[k];
+  mine={...mine,done};joined=true;$("join").style.display="none";save();renderAll();
+});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+
+function goSolo(msg){
+  solo=true;me="solo";ready=true;joined=true;
+  try{const s=JSON.parse(localStorage.getItem("det20")||"null");if(s)mine={done:s.done||{},scores:s.scores||{},ls:s.ls||{}}}catch(e){}
+  sel=Math.min(nextOpen(),Math.max(1,Math.min(20,curDay())));$("status").textContent=msg;renderAll();
+}
+
+sel=1;renderAll();
+setTimeout(()=>{const t=$("strip").children[sel-1];t&&t.scrollIntoView({inline:"center",block:"nearest"})},50);
+
+(async()=>{
+  const to=setTimeout(()=>{if(!ready)goSolo("গ্রুপ ডেটা লোড হয়নি — এখন শুধু এই ব্রাউজারে সেভ হচ্ছে।")},10000);
+  try{
+    db=await claude.use("db");user=await claude.use("user");
+    if(!db||!user){clearTimeout(to);goSolo("সাইন-ইন ছাড়া খোলা — অগ্রগতি শুধু এই ব্রাউজারে থাকবে।");return}
+    me=await user.id();
+    try{isAdmin=!!(await user.canEdit())}catch(e){}
+    if(isAdmin)$("set").style.display="flex";
+    db.doc("group/main").onSnapshot(s=>{if(s.exists){const v=s.data().start;if(v){start=v;$("startIn").value=v;renderAll()}}},()=>{});
+    $("startIn").value=start;
+    db.collection("progress").onSnapshot(q=>{
+      const m={};for(const d of q.docs){const id=d.id||(d.ref&&d.ref.id);if(id)m[id]=d.data()}
+      const cache=q.metadata&&q.metadata.fromCache;
+      if(!ready&&!cache){
+        clearTimeout(to);ready=true;
+        if(m[me]){mine={done:{...(m[me].done||{})},scores:{...(m[me].scores||{})},ls:{...(m[me].ls||{})}};joined=true;sel=Math.min(nextOpen(),Math.max(1,Math.min(20,curDay())))}
+        else{sel=1;$("join").style.display="flex"}
+        $("status").textContent="গ্রুপের সাথে যুক্ত ✓";
+      }
+      delete m[me];members=m;renderAll();
+    },err=>{if(!ready){clearTimeout(to);goSolo("গ্রুপ ডেটা পড়া যায়নি — এখন শুধু এই ব্রাউজারে সেভ হচ্ছে।")}});
+  }catch(e){clearTimeout(to);goSolo("গ্রুপ ফিচার চালু হয়নি — এখন শুধু এই ব্রাউজারে সেভ হচ্ছে।")}
+})();
+}
+</script>
+</body>
+</html>
