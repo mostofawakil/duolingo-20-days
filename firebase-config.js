@@ -8,5 +8,5 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "975525001028",
   appId: "1:975525001028:web:9604a5f7aaa25622cc8911",
   // যারা গ্রুপের শুরুর তারিখ বদলাতে পারবে (firestore.rules-এও একই ইমেইল দিন)
-  adminEmails: ["you@example.com"]
+  adminEmails: ["mostofawakil99@gmail.com"]
 };
